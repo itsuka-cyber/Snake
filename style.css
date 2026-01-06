@@ -1,0 +1,23 @@
+.pad{
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.pad .row{
+  display: flex;
+  gap: 10px;
+}
+.btn{
+  width: 72px;
+  height: 54px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.06);
+  color: #eaf0ff;
+  font-size: 18px;
+}
+.btn:active{
+  transform: scale(0.98);
+  background: rgba(255,255,255,0.10);
+}

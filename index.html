@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Snake (Android PWA)</title>
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.webmanifest" /> <!-- manifest dipasang via <link rel="manifest"> --> 
+  <meta name="theme-color" content="#121a33" />
+</head>
+<body>
+  <main class="wrap">
+    <h1>Snake</h1>
+
+    <canvas id="game" width="420" height="420"></canvas>
+
+    <!-- Kontrol layar sentuh -->
+    <section class="pad" aria-label="Kontrol">
+      <button class="btn" data-k="ArrowUp">▲</button>
+      <div class="row">
+        <button class="btn" data-k="ArrowLeft">◀</button>
+        <button class="btn" data-k="r">R</button>
+        <button class="btn" data-k="ArrowRight">▶</button>
+      </div>
+      <button class="btn" data-k="ArrowDown">▼</button>
+    </section>
+
+    <div class="info">
+      <div>Kontrol: Arrow / WASD / tombol</div>
+      <div id="status">Loading Pyodide...</div>
+    </div>
+  </main>
+
+  <script>
+    // Input untuk Python
+    window.__last_key = null;
+
+    // Keyboard fisik
+    window.addEventListener("keydown", (e) => {
+      window.__last_key = e.key;
+    });
+
+    // Tombol layar sentuh
+    document.querySelectorAll(".btn").forEach((b) => {
+      const send = () => (window.__last_key = b.dataset.k);
+      b.addEventListener("touchstart", (e) => { e.preventDefault(); send(); }, { passive:false });
+      b.addEventListener("click", send);
+    });
+
+    // Register service worker (untuk installability + caching)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js");
+      });
+    }
+
+    async function main() {
+      const pyodideJs = document.createElement("script");
+      pyodideJs.src = "https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js";
+      pyodideJs.onload = async () => {
+        const status = document.getElementById("status");
+        status.textContent = "Inisialisasi Python...";
+        const pyodide = await loadPyodide();
+        status.textContent = "Menjalankan game...";
+        const code = await (await fetch("game.py")).text();
+        pyodide.runPython(code);
+        status.textContent = "Main!";
+      };
+      document.head.appendChild(pyodideJs);
+    }
+    main();
+  </script>
+</body>
+</html>
